@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emporium Padaria</title>
+
+  <style>
+    /* Reset e fonte */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+      font-family: Georgia, serif;
+      background: #FFAC4A;
+      color: #2b1a0e;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x: hidden;
+    }
+
+    /* abertura */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #543b2c;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      color: #fff;
+      /* fade depois */
+    }
+
+    #splash h1 {
+      font-size: 2.2rem; /* "Bem-vindo à" */
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: splashTextIn 0.9s ease 0.3s forwards;
+    }
+
+    #splash img.splash-logo {
+      width: 220px; 
+      max-width: 60%;
+      opacity: 0;
+      transform: translateY(-80px) scale(0.98);
+      animation: splashLogoDrop 1s cubic-bezier(.2,.9,.3,1) 0.9s forwards;
+    }
+
+    @keyframes splashTextIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes splashLogoDrop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    
+    .splash-fadeout {
+      animation: splashFade 0.8s ease forwards;
+    }
+    @keyframes splashFade {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #FFAC4A;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      visibility: hidden; /* inicia invisível até splash acabar */
+      opacity: 0;
+      transition: visibility 0s linear 0.25s, opacity 0.25s ease;
+    }
+
+    header.visible {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    header .logo-header {
+      height: 72px;        
+      max-height: 14vh;
+      object-fit: contain;
+    }
+
+    /* barra  pra pular topicos */
+    .categories {
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 14px 12px;
+      background: #f7b962;
+      justify-content: center;
+      align-items: center;
+      scrollbar-width: thin;
+    }
+
+    .categories a {
+      white-space: nowrap;
+      text-decoration: none;
+      color: #2b1a0e;
+      font-weight: 700;
+      font-size: 1.45rem; 
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .categories a:active,
+    .categories a:hover { color: #543b2c; }
+
+    .categories::-webkit-scrollbar { height: 8px; }
+    .categories::-webkit-scrollbar-thumb { background: #c68432; border-radius: 6px; }
+
+    /* ------------------------
+       CONTEÚDO / CARDÁPIO
+       ------------------------ */
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 30px 18px 100px;
+    }
+
+    section {
+      margin-bottom: 44px;
+    }
+
+    section h2 {
+      font-size: 1.6rem;
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      text-align: center;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      color: rgba(43,26,14,0.95);
+    }
+
+    /* linha do item: nome à esquerda, preço à direita */
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 6px 2px;
+      border-bottom: none;
+      margin-bottom: 6px;
+    }
+
+    .menu-left {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1.12rem; 
+      line-height: 1.25;
+    }
+
+    .menu-price {
+      flex: 0 0 auto;
+      margin-left: 12px;
+      white-space: nowrap;
+      font-size: 1.12rem; /* alinhado com item */
+    }
+
+    /* descrição pequena logo abaixo do item, alinhada à esquerda */
+    .menu-note {
+      display: block;
+      font-size: 0.88rem;
+      color: rgba(43,26,14,0.9);
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* ajuste pra itens longos em telas bem pequenas */
+    .menu-left .name {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    /* rodapé do site com Instagram link e texto */
+    footer {
+      background: transparent;
+      padding: 34px 18px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    footer .insta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      color: #2b1a0e;
+    }
+
+    footer .insta-row img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    /* crédito discreto no canto inferior direito */
+    .credit {
+      position: fixed;
+      right: 10px;
+      bottom: 6px;
+      font-size: 0.72rem;
+      color: rgba(43,26,14,0.7);
+      z-index: 90;
+    }
+
+    /* pequenas melhorias responsivas */
+    @media (max-width: 900px) {
+      main { padding: 22px 16px 100px; max-width: 720px; }
+      .categories a { font-size: 1.35rem; gap: 18px; }
+    }
+
+    @media (max-width: 600px) {
+      header .logo-header { height: 64px; }
+      section h2 { font-size: 1.45rem; }
+      .menu-left, .menu-price { font-size: 1.02rem; }
+      .categories a { font-size: 1.22rem; padding: 6px 6px; }
+      #splash img.splash-logo { width: 46vw; max-width: 260px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH / INTRO -->
+  <div id="splash" aria-hidden="false">
+    <h1>Bem-vindo à</h1>
+
+    <img src="logo.png" alt="Logo da Padaria" class="splash-logo">
+  </div>
+
+  <!-- CABEÇALHO (aparece somente após splash) -->
+  <header id="site-header" aria-hidden="true">
+
+    <img src="logo.png" alt="Emporium Padaria" class="logo-header">
+  </header>
+
+<!-- TELA DE ESCOLHA -->
+<div id="choose" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#FFAC4A;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:28px;
+  z-index:1500;
+  text-align:center;
+">
+  <h1 style="font-size:2rem;color:#2b1a0e;font-weight:700;">
+    Em qual Emporium você está?
+  </h1>
+
+  <button id="btn-barao" style="
+    padding:16px 26px;
+    font-size:1.4rem;
+    font-weight:700;
+    background:#543b2c;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+  ">
+    Emporium da Barão
+  </button>
+
+  <button id="btn-gomes" style="
+    padding:16px 26px;
+    font-size:1.4rem;
+    font-weight:700;
+    background:#2b1a0e;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+  ">
+    Emporium da Gomes Porto
+  </button>
+</div>
+
+
+<!-- TELA DE CARREGAMENTO FAKE -->
+<div id="fake-load" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#543b2c;
+  color:#fff;
+  font-size:2rem;
+  justify-content:center;
+  align-items:center;
+  z-index:1600;
+">
+  Carregando…
+</div>
+
+
+
+  <!-- CRÉDITO -->
+  <div class="credit">Site feito por @hgs_vitor</div>
+
+ 
+  </script><script>
+  const splash = document.getElementById("splash");
+  const header = document.getElementById("site-header");
+  const choose = document.getElementById("choose");
+  const fakeLoad = document.getElementById("fake-load");
+
+  // quando abrir o site → fade + ir pra escolha
+  setTimeout(() => {
+    splash.classList.add("splash-fadeout");
+
+    setTimeout(() => {
+      header.classList.add("visible");
+      choose.style.display = "flex";
+    }, 800);
+
+  }, 1700);
+
+
+  // BOTÃO BARÃO
+  document.getElementById("btn-barao").addEventListener("click", () => {
+    choose.style.display = "none";
+    fakeLoad.style.display = "flex";
+
+    setTimeout(() => {
+      window.location.href = "barao.html";
+    }, 1200);
+  });
+
+  // BOTÃO GOMES
+  document.getElementById("btn-gomes").addEventListener("click", () => {
+    choose.style.display = "none";
+    fakeLoad.style.display = "flex";
+
+    setTimeout(() => {
+      window.location.href = "gmsprt.html";
+    }, 1200);
+  });
+
+</script>
+
+</body>
+</html>

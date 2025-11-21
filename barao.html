@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emporium Padaria</title>
+
+  <style>
+    /* Reset e fonte */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body { height: 100%; }
+    body {
+      font-family: Georgia, serif;
+      background: #FFAC4A;
+      color: #2b1a0e;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x: hidden;
+    }
+
+    /* ------------------------
+       SPLASH / TELA DE ABERTURA
+       ------------------------ */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #543b2c;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      color: #fff;
+      /* anim: logo aparece e depois fade out do splash */
+    }
+
+    #splash h1 {
+      font-size: 2.2rem; /* "Bem-vindo à" */
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: splashTextIn 0.9s ease 0.3s forwards;
+    }
+
+    #splash img.splash-logo {
+      width: 220px; /* um pouco maior */
+      max-width: 60%;
+      opacity: 0;
+      transform: translateY(-80px) scale(0.98);
+      animation: splashLogoDrop 1s cubic-bezier(.2,.9,.3,1) 0.9s forwards;
+    }
+
+    @keyframes splashTextIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes splashLogoDrop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    
+    .splash-fadeout {
+      animation: splashFade 0.8s ease forwards;
+    }
+    @keyframes splashFade {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    /* ------------------------
+       CABEÇALHO (aparece pós-splash)
+       ------------------------ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #FFAC4A;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      visibility: hidden; /* inicia invisível até splash acabar */
+      opacity: 0;
+      transition: visibility 0s linear 0.25s, opacity 0.25s ease;
+    }
+
+    header.visible {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    header .logo-header {
+      height: 72px;         /* maior, mas sem exagero */
+      max-height: 14vh;
+      object-fit: contain;
+    }
+
+    /* ------------------------
+       BARRA DE TÓPICOS (rolagem horizontal)
+       ------------------------ */
+    .categories {
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 14px 12px;
+      background: #f7b962;
+      justify-content: center;
+      align-items: center;
+      scrollbar-width: thin;
+    }
+
+    /* tópicos MAIORES */
+    .categories a {
+      white-space: nowrap;
+      text-decoration: none;
+      color: #2b1a0e;
+      font-weight: 700;
+      font-size: 1.45rem; /* maior */
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .categories a:active,
+    .categories a:hover { color: #543b2c; }
+
+    .categories::-webkit-scrollbar { height: 8px; }
+    .categories::-webkit-scrollbar-thumb { background: #c68432; border-radius: 6px; }
+
+    /* ------------------------
+       CONTEÚDO / CARDÁPIO
+       ------------------------ */
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 30px 18px 100px;
+    }
+
+    section {
+      margin-bottom: 44px;
+    }
+
+    /* headings do conteúdo permanecem em tamanho moderado (não muito grandes) */
+    section h2 {
+      font-size: 1.6rem; /* mesmo que já combinamos */
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      text-align: center;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      color: rgba(43,26,14,0.95);
+    }
+
+    /* linha do item: nome à esquerda, preço à direita */
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 6px 2px;
+      border-bottom: none;
+      margin-bottom: 6px;
+    }
+
+    .menu-left {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1.12rem; /* itens com fonte um pouco maior */
+      line-height: 1.25;
+    }
+
+    .menu-price {
+      flex: 0 0 auto;
+      margin-left: 12px;
+      white-space: nowrap;
+      font-size: 1.12rem; /* alinhado com item */
+    }
+
+    /* descrição pequena logo abaixo do item, alinhada à esquerda (mesmo tamanho antigo) */
+    .menu-note {
+      display: block;
+      font-size: 0.88rem; /* descrições continuam do mesmo tamanho */
+      color: rgba(43,26,14,0.9);
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* ajuste pra itens longos em telas bem pequenas */
+    .menu-left .name {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    /* rodapé do site com Instagram link e texto */
+    footer {
+      background: transparent;
+      padding: 34px 18px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    footer .insta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      color: #2b1a0e;
+    }
+
+    footer .insta-row img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    /* crédito discreto no canto inferior direito */
+    .credit {
+      position: fixed;
+      right: 10px;
+      bottom: 6px;
+      font-size: 0.72rem;
+      color: rgba(43,26,14,0.7);
+      z-index: 90;
+    }
+
+    /* pequenas melhorias responsivas */
+    @media (max-width: 900px) {
+      main { padding: 22px 16px 100px; max-width: 720px; }
+      .categories a { font-size: 1.35rem; gap: 18px; }
+    }
+
+    @media (max-width: 600px) {
+      header .logo-header { height: 64px; }
+      section h2 { font-size: 1.45rem; }
+      .menu-left, .menu-price { font-size: 1.02rem; }
+      .categories a { font-size: 1.22rem; padding: 6px 6px; }
+      #splash img.splash-logo { width: 46vw; max-width: 260px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH / INTRO -->
+  <div id="splash" aria-hidden="false">
+    <h1>Bem-vindo à</h1>
+    <!-- imagem para substituir: logo.png -->
+    <img src="logo.png" alt="Logo da Padaria" class="splash-logo">
+  </div>
+
+  <!-- CABEÇALHO (aparece somente após splash) -->
+  <header id="site-header" aria-hidden="true">
+    <!-- logo maior, mas sem exagero -->
+    <img src="logo.png" alt="Emporium Padaria" class="logo-header">
+  </header>
+
+  <!-- BARRA DE TÓPICOS (scroll horizontal) -->
+  <nav class="categories" aria-label="Categorias">
+    <a href="#bebidas">Bebidas</a>
+    <a href="#cafes">Cafés da Casa</a>
+    <a href="#chas">Chás Naturais</a>
+    <a href="#sodas">Soda Italiana</a>
+    <a href="#sucos">Sucos Naturais</a>
+    <a href="#paes">Pães</a>
+    <a href="#adicionais">Adicionais</a>
+    <a href="#sanduiches">Sanduíches</a>
+    <a href="#porcoes">Porções e Petiscos</a>
+    <a href="#escondidinhos">Escondidinhos</a>
+    <a href="#caldos">Caldos e Cremes</a>
+    <a href="#refrescos">Refrescos Diversos</a>
+  </nav>
+
+  <!-- CONTEÚDO / CARDÁPIO (com preços alinhados e descrições embaixo) -->
+  <main>
+
+    <!-- BEBIDAS -->
+    <section id="bebidas" aria-labelledby="h-bebidas">
+      <h2 id="h-bebidas">BEBIDAS</h2>
+      <p class="desc">Clássicos e criações exclusivas, preparados com ingredientes selecionados para momentos especiais.</p>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Cappuccino tradicional</span></div><div class="menu-price">R$12,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Cappuccino c/ nutella e chantilly</span></div><div class="menu-price">R$15,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Cappuccino gelado</span></div><div class="menu-price">R$16,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Chocolate europeu</span></div><div class="menu-price">R$13,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Chocolate europeu c/ nutella e chantilly</span></div><div class="menu-price">R$15,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Chocolate quente pequeno</span></div><div class="menu-price">R$8,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Chocolate quente médio</span></div><div class="menu-price">R$11,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Latte</span></div><div class="menu-price">R$14,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Mocha</span></div><div class="menu-price">R$14,90</div></div>
+    </section>
+
+    <!-- CAFÉS -->
+    <section id="cafes" aria-labelledby="h-cafes">
+      <h2 id="h-cafes">CAFÉS DA CASA</h2>
+      <p class="desc">Para os apaixonados pelo aroma e sabor do bom café.</p>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Café coado pequeno</span></div><div class="menu-price">R$4,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Café coado médio</span></div><div class="menu-price">R$5,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Café com leite pequeno</span></div><div class="menu-price">R$4,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Café com leite médio</span></div><div class="menu-price">R$5,50</div></div>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Espresso curto</span><small class="menu-note">Intenso e marcante.</small></div><div class="menu-price">R$7,90</div></div>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Espresso duplo</span><small class="menu-note">Pra quem não abre mão de um café forte.</small></div><div class="menu-price">R$13,90</div></div>
+    </section>
+
+    <!-- CHÁS -->
+    <section id="chas" aria-labelledby="h-chas">
+      <h2 id="h-chas">CHÁS NATURAIS DA CASA</h2>
+      <p class="desc">Preparados artesanalmente com ervas frescas e frutas selecionadas.</p>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Limão | Pêssego</span></div><div class="menu-price">R$10,90</div></div>
+    </section>
+
+    <!-- SODA -->
+    <section id="sodas" aria-labelledby="h-sodas">
+      <h2 id="h-sodas">SODA ITALIANA</h2>
+      <p class="desc">Refrescância com um toque gourmet.</p>
+
+      <div class="menu-row">
+        <div class="menu-left"><span class="name">Maçã verde | Maracujá | Pêssego | Morango | Limão siciliano</span></div>
+        <div class="menu-price">R$18,90</div>
+      </div>
+    </section>
+
+    <!-- SUCOS -->
+    <section id="sucos" aria-labelledby="h-sucos">
+      <h2 id="h-sucos">SUCOS NATURAIS</h2>
+      <p class="desc">Feito na hora, com frutas frescas e selecionadas.</p>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Suco de laranja</span></div><div class="menu-price">R$13,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Suco de Limão</span></div><div class="menu-price">R$13,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Suco de maracujá</span></div><div class="menu-price">R$15,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Suco de abacaxi c/ hortelã</span></div><div class="menu-price">R$15,00</div></div>
+    </section>
+
+    <!-- PÃES -->
+    <section id="paes" aria-labelledby="h-paes">
+      <h2 id="h-paes">PÃES</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Torrada Petrópolis</span></div><div class="menu-price">R$8,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Misto quente</span></div><div class="menu-price">R$10,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Misto frio</span></div><div class="menu-price">R$8,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Misto quente c/ ovo</span></div><div class="menu-price">R$13,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ manteiga</span></div><div class="menu-price">R$5,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ requeijão</span></div><div class="menu-price">R$6,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ 1 polenguinho</span></div><div class="menu-price">R$7,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ 2 polenguinho</span></div><div class="menu-price">R$9,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ manteiga na chapa</span></div><div class="menu-price">R$7,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ mortadela</span></div><div class="menu-price">R$8,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ mortadela defumada</span></div><div class="menu-price">R$9,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ queijo minas e peito de peru</span></div><div class="menu-price">R$17,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ peito de peru, ovo e queijo</span></div><div class="menu-price">R$18,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Pão c/ linguiça</span></div><div class="menu-price">R$13,90</div></div>
+    </section>
+
+    <!-- ADICIONAIS -->
+    <section id="adicionais" aria-labelledby="h-adicionais">
+      <h2 id="h-adicionais">ADICIONAIS</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de tomate</span></div><div class="menu-price">R$2,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de chapa</span></div><div class="menu-price">R$3,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de grãos</span></div><div class="menu-price">R$1,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de salada</span></div><div class="menu-price">R$3,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de bacon</span></div><div class="menu-price">R$5,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de mussarela</span></div><div class="menu-price">R$2,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de ovo</span></div><div class="menu-price">R$4,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de presunto</span></div><div class="menu-price">R$2,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de queijo minas</span></div><div class="menu-price">R$4,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de polenguinho</span></div><div class="menu-price">R$3,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de geléia</span></div><div class="menu-price">R$4,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de Nutella</span></div><div class="menu-price">R$3,50</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Adicional de chantilly</span></div><div class="menu-price">R$3,00</div></div>
+    </section>
+
+    <!-- SANDUÍCHES -->
+    <section id="sanduiches" aria-labelledby="h-sanduiches">
+      <h2 id="h-sanduiches">SANDUÍCHES</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Sanduíche natural da casa</span></div><div class="menu-price">R$13,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Sanduíche ciabata natural</span></div><div class="menu-price">R$17,90</div></div>
+
+      <div class="menu-row">
+        <div class="menu-left">
+          <span class="name">Sanduíche pastrami</span>
+          <small class="menu-note">Pão artesanal recheado com generosas fatias de pastrami, salada fresca e queijo gouda derretido.</small>
+        </div>
+        <div class="menu-price">R$35,00</div>
+      </div>
+
+      <div class="menu-row">
+        <div class="menu-left">
+          <span class="name">Sanduíche Roast Beef</span>
+          <small class="menu-note">Uma combinação perfeita de Roast Beef, salada crocante e queijo no pão artesanal.</small>
+        </div>
+        <div class="menu-price">R$35,00</div>
+      </div>
+
+      <div class="menu-row">
+        <div class="menu-left">
+          <span class="name">Sanduíche de presunto alemão</span>
+          <small class="menu-note">Presunto tipo alemão defumado, queijo gouda e salada no pão artesanal.</small>
+        </div>
+        <div class="menu-price">R$35,00</div>
+      </div>
+    </section>
+
+    <!-- PORÇÕES -->
+    <section id="porcoes" aria-labelledby="h-porcoes">
+      <h2 id="h-porcoes">PORÇÕES E PETISCOS</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Linguiça acebolada 300g</span></div><div class="menu-price">R$39,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Batata frita 300g</span></div><div class="menu-price">R$24,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Batata frita com queijo 300g</span></div><div class="menu-price">R$26,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Aipim frito com parmesão 300g</span></div><div class="menu-price">R$25,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Onion rings 300g</span></div><div class="menu-price">R$24,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Bolinho de costela c/ molho verde</span></div><div class="menu-price">R$49,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Croquete da vó c/ molho verde</span></div><div class="menu-price">R$39,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Iscas de frango crocante 200g</span></div><div class="menu-price">R$35,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Batata belga 400g</span></div><div class="menu-price">R$54,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Batata belga 200g</span></div><div class="menu-price">R$27,50</div></div>
+    </section>
+
+    <!-- ESCONDIDINHOS -->
+    <section id="escondidinhos" aria-labelledby="h-escondidinhos">
+      <h2 id="h-escondidinhos">ESCONDIDINHOS</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Escondidinho de camarão</span></div><div class="menu-price">R$69,90</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Escondidinho de carne seca</span></div><div class="menu-price">R$49,90</div></div>
+    </section>
+
+    <!-- CALDOS -->
+    <section id="caldos" aria-labelledby="h-caldos">
+      <h2 id="h-caldos">CALDOS E CREMES</h2>
+
+      <div class="menu-row"><div class="menu-left"><span class="name">Caldo de abóbora c/ gorgonzola</span></div><div class="menu-price">R$30,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Caldo de abóbora c/ carne seca</span></div><div class="menu-price">R$25,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Caldo de aipim</span></div><div class="menu-price">R$20,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Caldo de ervilha</span></div><div class="menu-price">R$20,00</div></div>
+      <div class="menu-row"><div class="menu-left"><span class="name">Creme de batata c/ bacon</span></div><div class="menu-price">R$25,00</div></div>
+    </section>
+
+    <!-- REFRESCOS DIVERSOS -->
+    <section id="refrescos" aria-labelledby="h-refrescos">
+      <h2 id="h-refrescos">REFRESCOS DIVERSOS</h2>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água mineral Donna 510ml s/gás</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água mineral Donna 510ml c/gás</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água mineral Donna 1,5L s/gás</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água mineral Crystal 500ml s/gás</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água mineral Crystal 500ml c/gás</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Mamba Whater lata 350ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água c/gás Perrier 330ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola lata 350ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola zero lata 350ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola pet 200ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola zero pet 200ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola pet 600ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola zero pet 600ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola pet 2L</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Coca Cola zero pet 2L</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Sprite lata 350ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Guaravita copo 290ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Guaraviton Ginseng/Açaí 500ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Suco Del Valle lata Uva/Manga/Pêssego/Maracujá 290ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Suco Del Valle Kapo Uva/Morango/Laranja/Maracujá 200ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name"></span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água de coco Puri 300ml</span><div></div class="menu-price"></div></div>
+      <div class="menu-row"></div class="menu-left"><span class="name">Água de coco Puri 1L</span><div></div class="menu-price"></div></div>
+</section>
+
+
+  </main>
+
+
+  <footer>
+    <div class="insta-row">
+      <div>Para visitar nosso Instagram, clique aqui...</div>
+      <a href="https://www.instagram.com/emporiumpadaria" target="_blank" rel="noopener noreferrer">
+        <img src="instagram.png" alt="Instagram Emporium Padaria" />
+      </a>
+    </div>
+  </footer>
+
+  <!-- CRÉDITO -->
+  <div class="credit">Site feito por @hgs_vitor</div>
+
+  <!-- SCRIPTS: controle do splash, header, rolagem suave -->
+  <script>
+    (function(){
+      const splash = document.getElementById('splash');
+      const header = document.getElementById('site-header');
+
+     
+      const TOTAL_SHOW_MS = 2200;
+
+      // Garante que header fica invisível no início
+      header.classList.remove('visible');
+      header.setAttribute('aria-hidden','true');
+
+      // Inicia o timeout para remover o splash e mostrar header
+      window.addEventListener('load', () => {
+
+        setTimeout(() => {
+          
+          splash.classList.add('splash-fadeout');
+
+
+          setTimeout(() => {
+            splash.style.display = 'none';
+            header.classList.add('visible');
+            header.setAttribute('aria-hidden','false');
+
+
+          }, 850);
+        }, TOTAL_SHOW_MS);
+      });
+
+      // Rolagem suave para os anchors (nav categories)
+      document.querySelectorAll('.categories a').forEach(a => {
+        a.addEventListener('click', function(e){
+          e.preventDefault();
+          const href = this.getAttribute('href');
+          const target = document.querySelector(href);
+          if (target) {
+            const topOffset = document.querySelector('header').offsetHeight + document.querySelector('.categories').offsetHeight;
+            const rect = target.getBoundingClientRect();
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const targetY = scrollTop + rect.top - (document.querySelector('.categories').offsetHeight + 12);
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
+        });
+      });
+
+      // Torna possível arrastar a barra de categorias com o mouse (melhora UX em desktop)
+      const slider = document.querySelector('.categories');
+      let isDown = false, startX, scrollLeft;
+      if (slider) {
+        slider.addEventListener('mousedown', (e) => {
+          isDown = true;
+          slider.classList.add('active');
+          startX = e.pageX - slider.offsetLeft;
+          scrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('mouseleave', () => { isDown = false; slider.classList.remove('active'); });
+        slider.addEventListener('mouseup', () => { isDown = false; slider.classList.remove('active'); });
+        slider.addEventListener('mousemove', (e) => {
+          if(!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - slider.offsetLeft;
+          const walk = (x - startX) * 1.5; // velocidade
+          slider.scrollLeft = scrollLeft - walk;
+        });
+      }
+
+      // acessibilidade: se usuário pressionar ESC, remove splash (atalho de debug/teste)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && splash.style.display !== 'none') {
+          splash.style.display = 'none';
+          header.classList.add('visible');
+          header.setAttribute('aria-hidden','false');
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
